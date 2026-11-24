@@ -10,7 +10,7 @@
 | `CONTEXT.md` | 产品语境 + "避免"表，专治对齐错位 |
 | `GLOSSARY.md` | 人机共用词汇表，同一个词同一含义 |
 | `AGENTS.md` + `docs/adr/` | 常驻规则 + 历史决策（ADR） |
-| `.agents/skills/` | 38 个 Pocock skill + 2 个项目自定义 skill |
+| `.agents/skills/` | 38 个 Pocock skill + 3 个项目自定义 skill |
 
 **插头与插座原则**：AI agent（插头）随时可换，协作纪律（插座）跟仓库走。
 
@@ -149,12 +149,13 @@ Each entry lists the trigger phrases, the skill name, and a one-line description
 | 写文章、塑形（素材够了开始写） | `writing-shape` | 一段一段塑造成文章 |
 | 拷问工作流 spec | `loop-me` | grill-me 的工作流版本 |
 
-#### 项目自定义 Skills（基于 LingDoc 实战）
+#### 项目自定义 Skills
 
 | When user says… | Skill | Description |
 |-----------------|-------|-------------|
 | 开发门禁、验收矩阵、证据、PR Draft/Ready | `dev-gating` | 两道门：代码前门（锁定范围 + 矩阵）和验收门（Agent 闭环证据）。AI 说过了不算，证据过了才算 |
 | 健康度评分、结构债务、重构方向 | `health-scoring` | H_L（内部健康度）+ F_R（外部契合度），六维诊断，按复杂性降低收益排序重构 |
+| 思辨、反驳、挑战观点、辩一辩、给不同思路、批判某个想法 | `si-bian` | 先联网检索真实论据，再输出支持、反驳、第三只眼三视角，引用文学哲学电影纪录片书籍 |
 
 #### Specialized
 
@@ -180,4 +181,4 @@ npx skills@latest update
 
 ### 自定义 Skill 同步
 
-本仓库的 2 个自定义 skill（dev-gating、health-scoring）在 `.agents/skills/` 下，不在 `skills-lock.json` 中，需手动复制到其他 AI agent 的 skills 目录；其余 38 个锁定 skill 可用 `npx skills@latest experimental_install` 还原。
+本仓库的 3 个自定义 skill（dev-gating、health-scoring、si-bian）在 `.agents/skills/` 下，不在 `skills-lock.json` 中，需手动复制到其他 AI agent 的 skills 目录；其余 38 个锁定 skill 可用 `npx skills@latest experimental_install` 还原。
