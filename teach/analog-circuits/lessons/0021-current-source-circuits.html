@@ -917,7 +917,8 @@ th {
 <div class="math">A_u = −β (r_o ∥ R_L) / (R_b + r_be) ≈ −g_m (r_o ∥ R_L)</div>
 
 <p>
-  当 <code>r_o ≫ R_L</code> 时，<code>A_u ≈ −g_m r_o</code>。再用 <code>g_m = I_CQ/U_T</code>
+  当 <code>R_L ≫ r_o</code>（负载很轻、近似开路）时，<code>r_o ∥ R_L ≈ r_o</code>，<code>A_u ≈ −g_m r_o</code>；
+  反过来若 <code>r_o ≫ R_L</code>，则 <code>r_o ∥ R_L ≈ R_L</code>，增益被负载拉低到 <code>A_u ≈ −g_m R_L</code>。再用 <code>g_m = I_CQ/U_T</code>
   和 <code>r_o = U_A/I_CQ</code> 代入，会发现一个很有意思的结论：
 </p>
 
