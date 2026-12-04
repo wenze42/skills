@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lesson 0014 — 频率响应（混合π模型与波特图）</title>
+<style>
+:root {
+  --text: #1a1a1a; --text-light: #4a4a4a; --accent: #2b6cb0; --accent-light: #ebf4ff;
+  --border: #e2e8f0; --bg: #ffffff; --code-bg: #f7fafc; --math-bg: #fafbfc;
+  --quiz-bg: #fffbeb; --quiz-correct: #059669; --quiz-wrong: #dc2626;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 17px; line-height: 1.7; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Source Han Serif SC",
+               "Noto Serif CJK SC", Georgia, serif;
+  color: var(--text); background: var(--bg); max-width: 680px; margin: 0 auto; padding: 3rem 1.5rem;
+}
+h1 { font-size: 2rem; line-height: 1.25; margin-bottom: 0.5rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.4rem; margin-top: 2.5rem; margin-bottom: 0.75rem; padding-bottom: 0.25rem; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.15rem; margin-top: 1.5rem; margin-bottom: 0.5rem; color: var(--text-light); }
+h4 { font-size: 1.05rem; margin-top: 1.25rem; margin-bottom: 0.5rem; color: var(--text-light); }
+p { margin-bottom: 1rem; }
+blockquote { border-left: 3px solid var(--accent); padding: 0.25rem 1rem; margin: 1rem 0; color: var(--text-light); font-style: italic; background: var(--accent-light); }
+ul, ol { margin: 0.5rem 0 1rem 1.5rem; }
+li { margin-bottom: 0.35rem; }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { border-bottom-color: var(--accent); }
+code { font-family: "SF Mono", Consolas, monospace; font-size: 0.9em; background: var(--code-bg); padding: 0.15em 0.4em; border-radius: 3px; }
+pre { background: var(--code-bg); padding: 1rem; border-radius: 6px; overflow-x: auto; margin: 1rem 0; }
+pre code { background: none; padding: 0; }
+.math { font-family: "Latin Modern Math", "STIX Two Math", Cambria Math, serif; font-style: italic; text-align: center; padding: 1rem; margin: 1rem 0; background: var(--math-bg); border-radius: 4px; border: 1px solid var(--border); }
+.circuit { text-align: center; padding: 1.5rem; background: #fafbfc; border-radius: 6px; border: 1px dashed var(--border); margin: 1rem 0; overflow-x: auto; }
+.schematic { display: block; width: 100%; max-width: 560px; height: auto; margin: 0.5rem auto; }
+.schematic text { font-family: "SF Mono", Consolas, monospace; font-size: 17px; fill: var(--text); }
+.schematic .lbl { font-size: 14px; fill: var(--text-light); }
+.schematic .wire { fill: none; stroke: var(--text); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.schematic .thin { stroke-width: 1.5; }
+.schematic .dot { fill: var(--text); }
+.schematic .area { fill: #fff; }
+.schematic .accent { stroke: var(--accent); }
+table { width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: 0.95em; }
+th, td { border: 1px solid var(--border); padding: 0.5rem 0.75rem; text-align: left; }
+th { background: var(--code-bg); font-weight: 600; }
+.quiz { background: var(--quiz-bg); border: 1px solid #fcd34d; border-radius: 6px; padding: 1.25rem; margin: 1.5rem 0; }
+.quiz-q { font-weight: 600; margin-bottom: 0.75rem; }
+.quiz-options { display: flex; flex-direction: column; gap: 0.5rem; }
+.quiz-option { font-family: inherit; padding: 0.6rem 0.9rem; border: 1px solid var(--border); border-radius: 4px; background: var(--bg); cursor: pointer; text-align: left; transition: all 0.15s; }
+.quiz-option:hover { border-color: var(--accent); background: var(--accent-light); }
+.quiz-option.correct { border-color: var(--quiz-correct); background: #d1fae5; color: var(--quiz-correct); }
+.quiz-option.wrong { border-color: var(--quiz-wrong); background: #fee2e2; color: var(--quiz-wrong); }
+.quiz-feedback { margin-top: 0.75rem; font-size: 0.9em; color: var(--text-light); min-height: 1.2em; }
+.footer-nav { display: flex; justify-content: space-between; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.9em; }
+.footer-nav .lesson-counter { color: var(--text-light); }
+.tip { background: var(--accent-light); border-left: 3px solid var(--accent); padding: 0.75rem 1rem; margin: 1rem 0; border-radius: 0 4px 4px 0; font-size: 0.95em; }
+.tip-label { font-weight: 600; color: var(--accent); display: block; margin-bottom: 0.25rem; }
+.warn { background: #fff5f5; border-left: 3px solid #e53e3e; padding: 0.75rem 1rem; margin: 1rem 0; border-radius: 0 4px 4px 0; font-size: 0.95em; }
+.warn-label { font-weight: 600; color: #e53e3e; display: block; margin-bottom: 0.25rem; }
+.step { background: var(--code-bg); border-radius: 6px; padding: 0.9rem 1.1rem; margin: 1rem 0; }
+.step-label { font-weight: 600; color: var(--accent); }
+@media print {
+  html { font-size: 12pt; } body { max-width: 100%; padding: 0; }
+  h1, h2, h3 { page-break-after: avoid; }
+  pre, table, .quiz { page-break-inside: avoid; }
+}
+</style>
+</head>
+<body>
+
+<h1>Lesson 0014 — 频率响应（混合π模型与波特图）</h1>
+<p style="color: var(--text-light); font-size: 0.9em;">模拟电子电路 · Lesson 0014 / 0035 · 约 50 分钟</p>
+
+<div class="tip">
+  <span class="tip-label">前置知识</span>
+  需要 <a href="./0007-common-emitter-amplifier.html">Lesson 0007（共射放大电路）</a> 的静态工作点、
+  微变等效电路与 A<sub>u</sub>。本课回答三个问题：为什么放大倍数会随频率变化、
+  混合π模型里每个元件是什么、以及一道完整的考研高频题怎么从头算到尾。
+</div>
+
+<h2>一、增益为什么会随频率变化</h2>
+
+<p>
+  前面算增益时，我们默认耦合/旁路电容"短路"、结电容"开路"。这只在<strong>中频段</strong>成立。
+  频率一旦偏离中频，容抗 X<sub>C</sub>=1/(2πfC) 就会起作用，增益随之下降。
+</p>
+
+<table>
+  <tr><th>频段</th><th>起作用的电容</th><th>容抗变化</th><th>对增益的影响</th></tr>
+  <tr><td><strong>低频段</strong></td><td>耦合电容 C、旁路电容 C<sub>e</sub></td><td>f 降低 → 容抗变大，不能当短路</td><td>信号在电容上分压损失，增益下降</td></tr>
+  <tr><td><strong>中频段</strong></td><td>耦合/旁路电容当短路，结电容当开路</td><td>——</td><td>增益最大且平坦，记 A<sub>usm</sub></td></tr>
+  <tr><td><strong>高频段</strong></td><td>发射结电容 C<sub>π</sub>、集电结电容 C<sub>μ</sub></td><td>f 升高 → 容抗变小，不能当开路</td><td>基极电流被分流，增益下降</td></tr>
+</table>
+
+<div class="tip">
+  <span class="tip-label">一句话</span>
+  <strong>低频掉，是耦合/旁路电容惹的祸；高频掉，是管子内部结电容惹的祸。</strong>方向千万别记反。
+</div>
+
+<h2>二、混合π模型：把三极管拆开看</h2>
+
+<p>
+  分析高频必须换一套等效电路——<strong>混合π模型</strong>。它比你之前用的"h 参数模型"
+  多画了三样东西：基区体电阻 r<sub>bb'</sub>、两个结电容 C<sub>π</sub>/C<sub>μ</sub>，
+  并把受控源从"电流控制电流 β·i<sub>b</sub>"换成"<strong>电压控制电流 g<sub>m</sub>·u<sub>b'e</sub></strong>"。
+</p>
+
+<div class="circuit">
+  <svg class="schematic" viewBox="0 0 600 260" role="img" aria-label="晶体管混合π等效电路：r_bb'、r_b'e、C_π、C_μ、受控电流源g_m、负载R_c">
+    <title>混合π等效电路</title>
+    <!-- 地线 -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="30" y1="220" x2="570" y2="220"/>
+    <text x="40" y="245" class="lbl">e（发射极，交流地）</text>
+    <!-- b 端与 r_bb' -->
+    <text x="34" y="72" class="lbl">b</text>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="48" y1="80" x2="70" y2="80"/>
+    <rect fill="#fff" class="area" x="70" y="64" width="56" height="32" rx="3" stroke="#1a1a1a" stroke-width="2.5"/>
+    <text x="98" y="56" text-anchor="middle" class="lbl">r_bb'</text>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="126" y1="80" x2="180" y2="80"/>
+    <circle class="dot" cx="180" cy="80" r="4"/>
+    <text x="188" y="70" class="lbl">b'</text>
+    <!-- r_b'e -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="180" y1="80" x2="180" y2="120"/>
+    <rect fill="#fff" class="area" x="168" y="120" width="24" height="56" rx="3" stroke="#1a1a1a" stroke-width="2.5"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="180" y1="176" x2="180" y2="220"/>
+    <text x="160" y="152" text-anchor="end" class="lbl">r_b'e</text>
+    <text x="160" y="172" text-anchor="end" class="lbl">u_b'e</text>
+    <!-- C_π -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="180" y1="80" x2="250" y2="80"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="250" y1="80" x2="250" y2="140"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="230" y1="140" x2="270" y2="140"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="230" y1="152" x2="270" y2="152"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="250" y1="152" x2="250" y2="220"/>
+    <text x="278" y="150" class="lbl">C_π</text>
+    <!-- C_μ 跨接 b'-c -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="180" y1="80" x2="180" y2="36"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="180" y1="36" x2="300" y2="36"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="300" y1="18" x2="300" y2="54"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="312" y1="18" x2="312" y2="54"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="312" y1="36" x2="420" y2="36"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="420" y1="36" x2="420" y2="80"/>
+    <text x="296" y="12" class="lbl">C_μ</text>
+    <!-- 受控电流源 -->
+    <circle class="dot" cx="420" cy="80" r="4"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="420" y1="80" x2="420" y2="130"/>
+    <circle cx="420" cy="150" r="20" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="420" y1="138" x2="420" y2="164"/>
+    <polygon points="420,166 414,154 426,154" fill="#1a1a1a"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="420" y1="170" x2="420" y2="220"/>
+    <text x="396" y="156" text-anchor="end" class="lbl">g_m·u_b'e</text>
+    <!-- R_c -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="420" y1="80" x2="500" y2="80"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="500" y1="80" x2="500" y2="120"/>
+    <rect fill="#fff" class="area" x="488" y="120" width="24" height="56" rx="3" stroke="#1a1a1a" stroke-width="2.5"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="500" y1="176" x2="500" y2="220"/>
+    <text x="524" y="152" class="lbl">R_c</text>
+    <text x="452" y="70" class="lbl">c → u_o</text>
+  </svg>
+</div>
+
+<table>
+  <tr><th>元件</th><th>物理意义</th><th>怎么得到</th></tr>
+  <tr><td>r<sub>bb'</sub></td><td>基区体电阻（基极引线到内部 b' 的欧姆电阻），<strong>不放大、只分压</strong></td><td>题目给，常取几十~几百 Ω</td></tr>
+  <tr><td>r<sub>b'e</sub></td><td>发射结等效电阻，<strong>真正控制电流的电压 u<sub>b'e</sub> 就加在它上面</strong></td><td>r<sub>b'e</sub>=(1+β₀)·26mV/I<sub>EQ</sub></td></tr>
+  <tr><td>g<sub>m</sub></td><td><strong>跨导</strong>：u<sub>b'e</sub> 每变 1V，i<sub>c</sub> 变多少，单位 mS（毫西门子）</td><td>g<sub>m</sub>=I<sub>EQ</sub>/U<sub>T</sub>=I<sub>EQ</sub>/26mV</td></tr>
+  <tr><td>C<sub>π</sub></td><td>发射结电容（正偏，主要是扩散电容，较大）</td><td>用 f<sub>T</sub> 反推</td></tr>
+  <tr><td>C<sub>μ</sub></td><td>集电结电容（反偏，势垒电容，很小，pF 级）</td><td>题目给</td></tr>
+</table>
+
+<div class="tip">
+  <span class="tip-label">g_m 和 β 是一回事</span>
+  β₀ = g<sub>m</sub>·r<sub>b'e</sub>，所以 g<sub>m</sub>=β₀/r<sub>b'e</sub>。
+  你熟悉的 A<sub>u</sub>=−βR<sub>c</sub>/r<sub>be</sub> 和这里的 −g<sub>m</sub>R<sub>c</sub> 完全等价，
+  g<sub>m</sub> 里已经"藏着" β。求 g<sub>m</sub> 用的 U<sub>T</sub>=26mV 是<strong>热电压</strong>（常数，只跟温度有关），
+  别和静态管压降 U<sub>CEQ</sub> 混为一谈。
+</div>
+
+<h2>三、中频增益 A_usm：两次分压 + 一次放大</h2>
+
+<p>
+  中频时所有电容都不起作用，混合π模型退化成纯电阻网络。从信号源 u<sub>s</sub> 到输出 u<sub>o</sub>
+  要经历<strong>两次分压、一次放大</strong>：
+</p>
+
+<div class="math">
+  u_s →[ R_i/(R_s+R_i) ]→ u_i →[ r_b'e/r_be ]→ u_b'e →[ −g_m·R_c ]→ u_o
+</div>
+
+<div class="math">
+  A_usm = ( R_i / (R_s+R_i) ) · ( r_b'e / r_be ) · ( −g_m R_c )
+</div>
+
+<ul>
+  <li><strong>① 源分压 R<sub>i</sub>/(R<sub>s</sub>+R<sub>i</sub>)</strong>：信号源内阻 R<sub>s</sub> 和放大器输入电阻 R<sub>i</sub> 分压，
+      真正进到放大器的只有一部分。</li>
+  <li><strong>② 基区分压 r<sub>b'e</sub>/r<sub>be</sub></strong>：r<sub>be</sub>=r<sub>bb'</sub>+r<sub>b'e</sub>，
+      而 r<sub>bb'</sub> 不干活，真正控制电流的只有 r<sub>b'e</sub> 上那份电压，所以再分一次。</li>
+  <li><strong>③ 本级放大 −g<sub>m</sub>R<sub>c</sub></strong>：压控电流源 g<sub>m</sub>u<sub>b'e</sub> 流过 R<sub>c</sub> 变成输出电压，
+      负号是共射反相。</li>
+</ul>
+
+<div class="warn">
+  <span class="warn-label">输出电压到底测哪</span>
+  输出 u<sub>o</sub> 就是<strong>晶体管 C–E 两端电压</strong>（发射极接地，即集电极对地电压）。
+  它等于 V<sub>CC</sub>−i<sub>C</sub>R<sub>c</sub>，所以 i<sub>C</sub> 增大时输出反而下降——这就是反相的物理来源。
+  负载若只接 R<sub>c</sub>（空载）就用 R<sub>c</sub>；若还挂 R<sub>L</sub>，则用 R<sub>c</sub>∥R<sub>L</sub>。
+</div>
+
+<h2>四、密勒效应与 C_π'：高频的"元凶"</h2>
+
+<h3>1. 先用 f_T 反推 C_π</h3>
+
+<p>
+  f<sub>T</sub>（特征频率）是 |β| 下降到 1 的频率，它由管子电容决定：
+</p>
+
+<div class="math">
+  f_T = g_m / [ 2π (C_π + C_μ) ]　⇒　C_π = g_m/(2π f_T) − C_μ
+</div>
+
+<p class="muted" style="color:var(--text-light); font-size:0.92em;">
+  来源：f<sub>T</sub>=β₀·f<sub>β</sub>，而 f<sub>β</sub>=1/[2π r<sub>b'e</sub>(C<sub>π</sub>+C<sub>μ</sub>)]，再用 β₀=g<sub>m</sub>r<sub>b'e</sub> 代入。
+</p>
+
+<h3>2. 密勒效应：C_μ 被放大</h3>
+
+<p>
+  C<sub>μ</sub> 跨在输入(b')和输出(c)之间，而共射输出是<strong>反相、放大了 g<sub>m</sub>R<sub>c</sub> 倍</strong>的。
+  于是 C<sub>μ</sub> 两端的电压变化被拉大，等效到输入端就要乘 (1+g<sub>m</sub>R<sub>c</sub>)：
+</p>
+
+<div class="math">
+  C_π' = C_π + (1 + g_m R_c)·C_μ
+</div>
+
+<p>
+  C<sub>π</sub>' 才是高频等效里真正并输入端的电容。<strong>C<sub>μ</sub> 虽小，被密勒放大后往往成为主要负担。</strong>
+</p>
+
+<h2>五、f_H 与 f_L：各看哪个回路</h2>
+
+<p>
+  每个截止频率都是 f=1/(2πRC)，关键是<strong>找对回路、找对从电容两端看进去的电阻 R</strong>。
+</p>
+
+<h3>1. 上限频率 f_H —— 看 C_π' 所在的高频输入回路</h3>
+
+<p>高频时耦合电容 C 短路，C<sub>π</sub>' 开始分流。回路是 u<sub>s</sub>→R<sub>s</sub>→r<sub>bb'</sub>→(r<sub>b'e</sub>∥C<sub>π</sub>')。从 C<sub>π</sub>' 两端看进去的电阻：</p>
+
+<div class="math">
+  R = r_b'e ∥ ( r_bb' + R_s )　（R_b 很大可忽略）<br>
+  f_H = 1 / (2π R C_π')
+</div>
+
+<h3>2. 下限频率 f_L —— 看耦合电容 C 所在的低频输入回路</h3>
+
+<p>低频时 C<sub>π</sub>' 开路，耦合电容 C 不再短路。回路是 u<sub>s</sub>→R<sub>s</sub>→C→R<sub>i</sub>。C 与 (R<sub>s</sub>+R<sub>i</sub>) 构成高通：</p>
+
+<div class="math">
+  f_L = 1 / [ 2π (R_s + R_i)·C ]
+</div>
+
+<div class="tip">
+  <span class="tip-label">记忆</span>
+  f<sub>H</sub> 由管子内部电容 C<sub>π</sub>' 定（高频上不去）；f<sub>L</sub> 由耦合/旁路电容 C 定（低频下不来）。
+  两个回路都在输入端，但高频看 r<sub>b'e</sub> 支路、低频看 R<sub>i</sub> 支路。通常 f<sub>H</sub>≫f<sub>L</sub>，故 BW≈f<sub>H</sub>。
+</div>
+
+<h2>六、波特图与相移</h2>
+
+<p>
+  横轴对数频率、纵轴分贝（幅频）或角度（相频）。−3dB 点对应增益降到 0.707 倍。
+  单级共射：低频侧 +20dB/十倍频上升，高频侧 −20dB/十倍频下降。
+</p>
+
+<h3>1. 相移怎么求</h3>
+
+<p>基准是<strong>中频 −180°</strong>（共射反相）。低频叠加<strong>超前</strong>、高频叠加<strong>滞后</strong>：</p>
+
+<div class="math">
+  低频段：φ = −180° + arctan(f_L / f)<br>
+  高频段：φ = −180° − arctan(f / f_H)
+</div>
+
+<table>
+  <tr><th>频率</th><th>附加相移</th><th>总相移 φ</th></tr>
+  <tr><td>f ≪ f<sub>L</sub></td><td>+90°</td><td>−90°</td></tr>
+  <tr><td>f = f<sub>L</sub></td><td>+45°</td><td>−135°</td></tr>
+  <tr><td>中频</td><td>0</td><td>−180°</td></tr>
+  <tr><td>f = f<sub>H</sub></td><td>−45°</td><td>−225°</td></tr>
+  <tr><td>f ≫ f<sub>H</sub></td><td>−90°</td><td>−270°</td></tr>
+</table>
+
+<p><strong>记法</strong>：截止频率处附加 ±45°，远离后趋于 ±90°；低频往 −90° 抬、高频往 −270° 压，中频钉在 −180°。</p>
+
+<h2>七、主线例题：一道考研高频题从头算到尾</h2>
+
+<div class="step">
+  <span class="step-label">题目（教材 T4.2）</span>
+  电路如图。已知 C<sub>μ</sub>=4 pF，f<sub>T</sub>=50 MHz，r<sub>bb'</sub>=100 Ω，β₀=80；
+  R<sub>s</sub>=1 kΩ，R<sub>b</sub>=500 kΩ，R<sub>c</sub>=5 kΩ，V<sub>CC</sub>=12 V，耦合电容 C=5 μF。
+  求：(1) 中频电压放大倍数 A<sub>usm</sub>；(2) C<sub>π</sub>'；(3) f<sub>H</sub> 和 f<sub>L</sub>；(4) 画波特图。
+</div>
+
+<div class="circuit">
+  <svg class="schematic" viewBox="0 0 600 340" role="img" aria-label="固定偏置共射放大电路：u_s经R_s、耦合电容C到基极，R_b提供偏置，集电极经R_c接V_CC，输出发射极接地">
+    <title>例题电路（共射）</title>
+    <!-- V_CC 轨 -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="180" y1="40" x2="420" y2="40"/>
+    <text x="426" y="36" class="lbl">+V_CC (+12 V)</text>
+    <!-- R_b -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="260" y1="40" x2="260" y2="64"/>
+    <rect fill="#fff" class="area" x="246" y="64" width="28" height="56" rx="3" stroke="#1a1a1a" stroke-width="2.5"/>
+    <text x="238" y="96" text-anchor="end" class="lbl">R_b 500k</text>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="260" y1="120" x2="260" y2="150"/>
+    <!-- R_c -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="336" y1="40" x2="336" y2="44"/>
+    <rect fill="#fff" class="area" x="322" y="44" width="28" height="52" rx="3" stroke="#1a1a1a" stroke-width="2.5"/>
+    <text x="356" y="74" class="lbl">R_c 5k</text>
+    <!-- 三极管 -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="260" y1="150" x2="300" y2="150"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="300" y1="128" x2="300" y2="196" style="stroke-width:5"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="300" y1="140" x2="336" y2="108"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="300" y1="184" x2="336" y2="216"/>
+    <polygon points="336,216 322,210 330,200" fill="#1a1a1a"/>
+    <text x="308" y="124" class="lbl">T</text>
+    <circle class="dot" cx="336" cy="108" r="4"/>
+    <!-- 输出 -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="336" y1="108" x2="470" y2="108"/>
+    <circle cx="470" cy="108" r="4" class="dot"/>
+    <text x="480" y="104" class="lbl">u_o +</text>
+    <!-- 发射极接地 -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="336" y1="216" x2="336" y2="276"/>
+    <!-- 耦合电容 C -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="150" y1="132" x2="150" y2="168"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="162" y1="132" x2="162" y2="168"/>
+    <text x="120" y="128" class="lbl">C 5μF</text>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="162" y1="150" x2="260" y2="150"/>
+    <circle class="dot" cx="260" cy="150" r="4"/>
+    <text x="222" y="142" class="lbl">u_i</text>
+    <!-- R_s 与 u_s -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="56" y1="150" x2="150" y2="150"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="56" y1="150" x2="56" y2="170"/>
+    <rect fill="#fff" class="area" x="44" y="170" width="24" height="50" rx="3" stroke="#1a1a1a" stroke-width="2.5"/>
+    <text x="36" y="200" text-anchor="end" class="lbl">R_s 1k</text>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="56" y1="220" x2="56" y2="222"/>
+    <circle cx="56" cy="242" r="20" fill="none" stroke="#1a1a1a" stroke-width="2.5"/>
+    <text x="56" y="248" text-anchor="middle" class="lbl">~</text>
+    <text x="24" y="246" class="lbl">u_s</text>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="56" y1="262" x2="56" y2="276"/>
+    <!-- 底部公共地线 -->
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="56" y1="276" x2="470" y2="276"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="470" y1="276" x2="470" y2="288"/>
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="452" y1="288" x2="488" y2="288"/>
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="458" y1="296" x2="482" y2="296"/>
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="464" y1="304" x2="476" y2="304"/>
+    <text x="480" y="262" class="lbl">u_o −</text>
+  </svg>
+</div>
+
+<h3>第 0 步：静态工作点（所有动态参数的前提）</h3>
+<div class="math">
+  I_BQ = (V_CC − U_BEQ)/R_b = (12−0.7)/500k ≈ 22.6 μA<br>
+  I_EQ = (1+β₀)I_BQ ≈ 81×22.6 μA ≈ 1.8 mA<br>
+  U_CEQ = V_CC − I_CQ R_c = 12 − 1.8×5 = 3 V
+</div>
+
+<h3>第 1 步：动态电阻与跨导</h3>
+<div class="math">
+  r_b'e = (1+β₀)·26mV/I_EQ = 81×26/1.8 = 1.17 kΩ<br>
+  r_be = r_bb' + r_b'e = 0.1 + 1.17 = 1.27 kΩ<br>
+  R_i = R_b ∥ r_be ≈ r_be = 1.27 kΩ　（R_b=500k 很大）<br>
+  g_m = I_EQ/U_T = 1.8mA/26mV ≈ 69.2 mS
+</div>
+
+<h3>第 2 步：中频增益 A_usm（第 1 问）</h3>
+<div class="math">
+  R_i/(R_s+R_i) = 1.27/2.27 ≈ 0.559<br>
+  r_b'e/r_be = 1.17/1.27 ≈ 0.921<br>
+  −g_m R_c = −69.2mS × 5kΩ = −346
+</div>
+<div class="math">
+  A_usm = 0.559 × 0.921 × (−346) ≈ <strong>−178</strong>
+</div>
+<p style="color:var(--text-light); font-size:0.92em;">
+  验算（用 β 法）：A<sub>um</sub>=−β₀R<sub>c</sub>/r<sub>be</sub>=−80×5/1.27≈−315，
+  再乘源分压 0.559 ≈ −176，与 −178 一致（差异是四舍五入）。
+</p>
+
+<h3>第 3 步：C_π 与 C_π'（第 2 问）</h3>
+<div class="math">
+  C_π + C_μ = g_m/(2π f_T) = 69.2mS/(2π×50MHz) ≈ 220 pF<br>
+  C_π = 220 − 4 = <strong>216 pF</strong>
+</div>
+<div class="math">
+  1 + g_m R_c = 1 + 346 = 347<br>
+  C_π' = C_π + (1+g_mR_c)C_μ = 216 + 347×4 = 216 + 1388 ≈ <strong>1604 pF</strong>
+</div>
+<p style="color:var(--text-light); font-size:0.92em;">
+  注意：C<sub>μ</sub> 只有 4 pF，被密勒放大 347 倍后变成 1388 pF，反而成了主要成分。
+</p>
+
+<h3>第 4 步：f_H 与 f_L（第 3 问）</h3>
+<p>高频等效电阻（从 C<sub>π</sub>' 两端看进去）：</p>
+<div class="math">
+  R = r_b'e ∥ (r_bb' + R_s) = 1.17k ∥ (0.1k + 1k) = 1.17k ∥ 1.1k ≈ 567 Ω
+</div>
+<div class="math">
+  f_H = 1/(2π R C_π') = 1/(2π×567×1604pF) ≈ <strong>175 kHz</strong>
+</div>
+<p>下限频率（由耦合电容 C 决定）：</p>
+<div class="math">
+  f_L = 1/[2π(R_s+R_i)C] = 1/[2π×(1000+1270)×5μF] ≈ <strong>14 Hz</strong>
+</div>
+
+<h3>第 5 步：波特图（第 4 问）</h3>
+<p>中频增益 20lg|A<sub>usm</sub>| = 20lg178 ≈ <strong>45 dB</strong>。</p>
+
+<div class="circuit">
+  <svg class="schematic" viewBox="0 0 560 300" role="img" aria-label="幅频波特图：低频+20dB每十倍频上升，中频45dB平台，高频-20dB每十倍频下降，转折14Hz与175kHz">
+    <title>幅频特性</title>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="60" y1="240" x2="60" y2="40"/>
+    <polygon points="54,46 66,46 60,32" fill="#1a1a1a"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="60" y1="240" x2="530" y2="240"/>
+    <polygon points="524,234 524,246 538,240" fill="#1a1a1a"/>
+    <text x="66" y="30" class="lbl">20lg|A_u|/dB</text>
+    <text x="470" y="266" class="lbl">f/Hz</text>
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="54" y1="90" x2="60" y2="90"/>
+    <text x="50" y="95" text-anchor="end" class="lbl">45</text>
+    <!-- 折线 -->
+    <path class="wire" d="M100,190 L150,90 L400,90 L470,200" stroke="#2b6cb0" fill="none"/>
+    <!-- 转折点虚线 -->
+    <line class="wire thin" x1="150" y1="90" x2="150" y2="240" stroke="#1a1a1a" stroke-dasharray="5 4" fill="none"/>
+    <line class="wire thin" x1="400" y1="90" x2="400" y2="240" stroke="#1a1a1a" stroke-dasharray="5 4" fill="none"/>
+    <text x="150" y="262" text-anchor="middle" class="lbl">14</text>
+    <text x="400" y="262" text-anchor="middle" class="lbl">175k</text>
+    <text x="108" y="150" class="lbl">+20dB/dec</text>
+    <text x="452" y="150" class="lbl">−20dB/dec</text>
+    <text x="270" y="82" text-anchor="middle" class="lbl">中频 45 dB</text>
+  </svg>
+</div>
+
+<div class="circuit">
+  <svg class="schematic" viewBox="0 0 560 320" role="img" aria-label="相频波特图：低频-90度，经-135度过渡到中频-180度，再经-225度到高频-270度">
+    <title>相频特性</title>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="60" y1="280" x2="60" y2="30"/>
+    <polygon points="54,36 66,36 60,22" fill="#1a1a1a"/>
+    <line stroke="#1a1a1a" fill="none" class="wire" x1="60" y1="280" x2="530" y2="280"/>
+    <polygon points="524,274 524,286 538,280" fill="#1a1a1a"/>
+    <text x="66" y="20" class="lbl">φ</text>
+    <text x="470" y="306" class="lbl">f/Hz</text>
+    <!-- 刻度：-90,-135,-180,-225,-270 对应 y=60,115,170,225,280 -->
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="54" y1="60" x2="60" y2="60"/>
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="54" y1="115" x2="60" y2="115"/>
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="54" y1="170" x2="60" y2="170"/>
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="54" y1="225" x2="60" y2="225"/>
+    <line stroke="#1a1a1a" fill="none" class="wire thin" x1="54" y1="280" x2="60" y2="280"/>
+    <text x="50" y="65" text-anchor="end" class="lbl">−90°</text>
+    <text x="50" y="120" text-anchor="end" class="lbl">−135°</text>
+    <text x="50" y="175" text-anchor="end" class="lbl">−180°</text>
+    <text x="50" y="230" text-anchor="end" class="lbl">−225°</text>
+    <text x="50" y="285" text-anchor="end" class="lbl">−270°</text>
+    <!-- 相频折线：低频-90平台 → f_L处-135 → 中频-180平台 → f_H处-225 → 高频-270平台 -->
+    <path class="wire" d="M70,60 L110,60 L190,170 L360,170 L440,280 L520,280" stroke="#2b6cb0" fill="none"/>
+    <!-- 参考虚线 -->
+    <line class="wire thin" x1="150" y1="115" x2="150" y2="280" stroke="#1a1a1a" stroke-dasharray="5 4" fill="none"/>
+    <line class="wire thin" x1="400" y1="225" x2="400" y2="280" stroke="#1a1a1a" stroke-dasharray="5 4" fill="none"/>
+    <text x="150" y="302" text-anchor="middle" class="lbl">14</text>
+    <text x="400" y="302" text-anchor="middle" class="lbl">175k</text>
+  </svg>
+</div>
+
+<p>
+  五个关键点：低频 −90° → f<sub>L</sub>=14Hz 处 −135° → 中频 −180° → f<sub>H</sub>=175kHz 处 −225° → 高频 −270°。
+</p>
+
+<h2>八、增益带宽积与多级通频带</h2>
+
+<h3>1. 增益带宽积 GBW</h3>
+<div class="math">
+  GBW = |A_um| · BW ≈ |A_um| · f_H ≈ 常数
+</div>
+<p>
+  这个常数由管子本身（g<sub>m</sub>、C<sub>π</sub>）决定。<strong>想提高增益就得牺牲带宽，想拓宽带宽就得牺牲增益。</strong>
+  真正"拿增益换带宽"的可控手段是负反馈（0016 课）。
+</p>
+
+<h3>2. 多级级联：带宽只会更窄</h3>
+<div class="math">
+  f_H' ≈ f_H · √(2^(1/n) − 1)
+</div>
+<table>
+  <tr><th>级数 n</th><th>系数</th><th>若单级 f_H=1 MHz</th></tr>
+  <tr><td>1</td><td>1.000</td><td>1.00 MHz</td></tr>
+  <tr><td>2</td><td>0.643</td><td>640 kHz</td></tr>
+  <tr><td>3</td><td>0.510</td><td>510 kHz</td></tr>
+  <tr><td>4</td><td>0.435</td><td>435 kHz</td></tr>
+</table>
+<p>下限频率反向移动（升高）：f<sub>L</sub>'≈f<sub>L</sub>/√(2<sup>1/n</sup>−1)。两头一起挤，通频带变窄。</p>
+
+<h2>九、速查表</h2>
+
+<table>
+  <tr><th>量</th><th>公式 / 结论</th><th>备注</th></tr>
+  <tr><td>跨导</td><td>g<sub>m</sub> = I<sub>EQ</sub>/26mV</td><td>U<sub>T</sub>=26mV 热电压</td></tr>
+  <tr><td>g<sub>m</sub> 与 β</td><td>β₀ = g<sub>m</sub>·r<sub>b'e</sub></td><td>两种等效写法等价</td></tr>
+  <tr><td>中频增益</td><td>A<sub>usm</sub>=[R<sub>i</sub>/(R<sub>s</sub>+R<sub>i</sub>)]·[r<sub>b'e</sub>/r<sub>be</sub>]·(−g<sub>m</sub>R<sub>c</sub>)</td><td>两次分压+一次放大</td></tr>
+  <tr><td>C<sub>π</sub></td><td>C<sub>π</sub>=g<sub>m</sub>/(2πf<sub>T</sub>)−C<sub>μ</sub></td><td>用 f<sub>T</sub> 反推</td></tr>
+  <tr><td>密勒电容</td><td>C<sub>π</sub>'=C<sub>π</sub>+(1+g<sub>m</sub>R<sub>c</sub>)C<sub>μ</sub></td><td>C<sub>μ</sub> 被放大</td></tr>
+  <tr><td>上限频率</td><td>f<sub>H</sub>=1/(2πRC<sub>π</sub>')，R=r<sub>b'e</sub>∥(r<sub>bb'</sub>+R<sub>s</sub>)</td><td>高频输入回路</td></tr>
+  <tr><td>下限频率</td><td>f<sub>L</sub>=1/[2π(R<sub>s</sub>+R<sub>i</sub>)C]</td><td>耦合电容回路</td></tr>
+  <tr><td>通频带</td><td>BW=f<sub>H</sub>−f<sub>L</sub>≈f<sub>H</sub></td><td>f<sub>H</sub>≫f<sub>L</sub></td></tr>
+  <tr><td>斜率</td><td>低频 +20、高频 −20 dB/十倍频</td><td>单级单极点</td></tr>
+  <tr><td>相移</td><td>中频 −180°；f<sub>L</sub> 处 −135°、f<sub>H</sub> 处 −225°</td><td>低频超前、高频滞后</td></tr>
+  <tr><td>n 级上限</td><td>f<sub>H</sub>'=f<sub>H</sub>√(2<sup>1/n</sup>−1)</td><td>两级系数 0.64</td></tr>
+</table>
+
+<h2>十、Quiz — 考研风格题</h2>
+
+<div class="quiz" id="quiz-container"></div>
+
+<div class="footer-nav">
+  <a href="./0013-differential-amplifier.html">← 上一课</a>
+  <span class="lesson-counter">Lesson 0014 / 0035</span>
+  <a href="./0015-feedback-basics.html">下一课 →</a>
+</div>
+
+<script>
+const quizzes = [
+  {
+    q: "混合π模型中，跨导 g_m 的正确求法和物理意义是？",
+    options: [
+      "g_m = I_EQ/26mV，表示 u_b'e 每变化 1V 引起集电极电流的变化量，单位 mS",
+      "g_m = U_CEQ/I_CQ，表示静态管压降与电流之比",
+      "g_m = β₀·r_b'e，就是电流放大系数",
+      "g_m = 26mV/I_EQ，是发射结电阻的另一种写法"
+    ],
+    correct: 0,
+    explain: "g_m=I_EQ/U_T，U_T=26mV 是热电压（常数，只跟温度有关）。它把三极管等效成压控电流源 i_c=g_m·u_b'e。β₀=g_m·r_b'e，所以 g_m=β₀/r_b'e，和 β 是一回事。U_CEQ=3V 是静态管压降，和 g_m 无关；26mV/I_EQ 是 r_e 的量级，不是 g_m。"
+  },
+  {
+    q: "本题中 C_μ 只有 4 pF，但密勒等效后对输入电容的贡献高达约 1388 pF，主要原因是？",
+    options: [
+      "C_μ 跨接在反相放大的输入与输出之间，等效到输入端要乘以 (1+g_mR_c)≈347",
+      "C_μ 随频率升高而急剧增大",
+      "C_μ 与 C_π 串联使总电容增大",
+      "密勒效应只放大 C_π，与 C_μ 无关"
+    ],
+    correct: 0,
+    explain: "密勒效应：跨在反相放大器输入输出之间的电容，等效到输入端要乘 (1+|K|)，这里 K=−g_mR_c=−346，所以 4pF×347≈1388pF。C_π' = C_π + (1+g_mR_c)C_μ = 216+1388≈1604pF。C_μ 本身容值不随频率变，是等效效果被放大。"
+  },
+  {
+    q: "求上限频率 f_H 时，公式 f_H=1/(2πRC_π') 中的等效电阻 R 应取？",
+    options: [
+      "R = r_b'e ∥ (r_bb' + R_s)，即从 C_π' 两端看进去的电阻",
+      "R = R_s + R_i，即低频耦合电容回路的电阻",
+      "R = R_c，即集电极负载电阻",
+      "R = r_be = r_bb' + r_b'e"
+    ],
+    correct: 0,
+    explain: "f_H 由 C_π' 所在的高频输入回路决定，R 是从 C_π' 两端看进去的电阻：R=r_b'e∥(r_bb'+R_s)≈567Ω。R_s+R_i 是求 f_L（耦合电容回路）用的；R_c 决定的是增益不是 f_H；r_be 没扣掉并联关系。找对回路、找对从电容两端看进去的电阻是关键。"
+  },
+  {
+    q: "本题下限频率 f_L≈14Hz 主要由哪个元件决定？",
+    options: [
+      "基极旁的耦合电容 C=5μF，与 (R_s+R_i) 构成高通",
+      "管子内部的发射结电容 C_π",
+      "集电结电容 C_μ",
+      "集电极电阻 R_c"
+    ],
+    correct: 0,
+    explain: "低频下不来是耦合/旁路电容惹的祸。f_L=1/[2π(R_s+R_i)C]，用基极旁那个 5μF 耦合电容。C_π、C_μ 是高频段（f_H）的主角，低频时它们容抗极大相当于开路。这题发射极直接接地，没有射极旁路电容 C_e。"
+  },
+  {
+    q: "单级共射放大电路，中频相移为 −180°。当 f = f_H 时，总相移约为？",
+    options: [
+      "−225°（在中频反相基础上再滞后 45°）",
+      "−180°（相移不变）",
+      "−135°（超前 45°）",
+      "−270°（滞后 90°）"
+    ],
+    correct: 0,
+    explain: "高频段 φ=−180°−arctan(f/f_H)。f=f_H 时 arctan(1)=45°，所以 φ=−225°。f≫f_H 才趋于 −270°（滞后 90°）。−135° 是低频 f=f_L 处的值（超前 45°）。记住：截止频率处附加 ±45°，中频 −180°，低频抬向 −90°、高频压向 −270°。"
+  }
+];
+
+const container = document.getElementById('quiz-container');
+let userAnswers = new Array(quizzes.length).fill(undefined);
+
+quizzes.forEach((quiz, i) => {
+  const div = document.createElement('div');
+  div.className = 'quiz';
+  div.innerHTML = `
+    <div class="quiz-q">Q${i+1}. ${quiz.q}</div>
+    <div class="quiz-options" data-index="${i}">
+      ${quiz.options.map((opt, j) =>
+        `<button class="quiz-option" data-option="${j}">${String.fromCharCode(65+j)}. ${opt}</button>`
+      ).join('')}
+    </div>
+    <div class="quiz-feedback" id="feedback-${i}">点击选项查看答案</div>
+  `;
+  container.appendChild(div);
+});
+
+container.addEventListener('click', (e) => {
+  if (!e.target.classList.contains('quiz-option')) return;
+  const btn = e.target;
+  const optionIdx = parseInt(btn.dataset.option);
+  const quizIdx = parseInt(btn.closest('.quiz-options').dataset.index);
+  const quiz = quizzes[quizIdx];
+
+  const options = btn.closest('.quiz-options').querySelectorAll('.quiz-option');
+  options.forEach((o, j) => {
+    o.style.pointerEvents = 'none';
+    o.classList.remove('correct', 'wrong');
+    if (j === quiz.correct) o.classList.add('correct');
+    else if (j === optionIdx) o.classList.add('wrong');
+  });
+
+  const feedback = document.getElementById(`feedback-${quizIdx}`);
+  userAnswers[quizIdx] = optionIdx === quiz.correct;
+  if (optionIdx === quiz.correct) {
+    feedback.innerHTML = `✅ 正确！${quiz.explain}`;
+    feedback.style.color = 'var(--quiz-correct)';
+  } else {
+    feedback.innerHTML = `❌ 不对。正确答案 ${String.fromCharCode(65+quiz.correct)}。${quiz.explain}`;
+    feedback.style.color = 'var(--quiz-wrong)';
+  }
+
+  const answered = userAnswers.filter(v => v !== undefined).length;
+  if (answered === quizzes.length) {
+    setTimeout(() => {
+      const right = userAnswers.filter(v => v).length;
+      const msg = right === quizzes.length ?
+        '🎉 全对！混合π模型、密勒效应、f_H/f_L 和相移都拿下了。' :
+        right >= 3 ? '👍 不错！重点回看"哪个电容决定哪个截止频率、等效电阻从哪看"。' :
+        '📚 建议把主线例题 T4.2 从头到尾独立算一遍。';
+      const summary = document.createElement('div');
+      summary.style.cssText = 'margin-top: 2rem; padding: 1.25rem; background: var(--accent-light); border-radius: 6px; text-align: center; font-size: 1.1em;';
+      summary.innerHTML = `<strong>📊 诊断结果：${right}/${quizzes.length}</strong><br><br>${msg}`;
+      container.after(summary);
+    }, 300);
+  }
+});
+</script>
+
+</body>
+</html>
