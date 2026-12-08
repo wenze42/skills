@@ -8,9 +8,9 @@
 
 **本仓库是 AI 编程技能集（mattpocock/skills）的项目级配置模板。**
 
-- 包含 38 个 Pocock 开源 skill + 项目自定义 skill（dev-gating、health-scoring）；
+- 包含 38 个 Pocock 开源 skill + 项目自定义 skill（dev-gating、health-scoring）+ 内置 markitdown 文档读取 skill；
 - 包含把协作纪律从人的脑子搬进 AI 上下文的四件套：CONTEXT.md、GLOSSARY.md、AGENTS.md + ADR、.agents/skills/；
-- 38 个锁定 skill 可随时被 `npx skills@latest experimental_install` 还原；2 个自定义 skill 随仓库自带，不受 lock 管理。
+- 38 个锁定 skill 可随时被 `npx skills@latest experimental_install` 还原；3 个非 lock skill（dev-gating、health-scoring、markitdown）随仓库自带，不受 lock 管理。
 
 ## 产品定位不是什么？
 
