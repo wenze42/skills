@@ -2,7 +2,7 @@
 #
 # 🧙 wenze42/skills — Skills 本地安装向导
 #
-# 交互式脚本，引导你把 40 个 skill（38 Pocock + 2 自定义）装进本地电脑。
+# 交互式脚本，引导你把 42 个 skill（38 Pocock + 2 自定义 + markitdown + paddleocr）装进本地电脑。
 # 适合：Claude Code / Cursor / Codex / Gemini CLI / 或任何能读 .agents/skills/ 的 agent。
 #
 # 用法：
@@ -12,7 +12,7 @@
 #   - 自动检查 Node.js 版本（npx skills 需要 ≥ 18）
 #   - 自动 clone 或更新仓库
 #   - 自动从 skills-lock.json 还原 38 个锁定 skill
-#   - 自动验证 40 个 skill 全部就位
+#   - 自动验证 42 个 skill 全部就位
 #   - 每一步都可以 Ctrl-C 暂停、随时重跑（幂等）
 
 set -euo pipefail
@@ -46,7 +46,7 @@ banner() {
   _clear
   printf '\n%s%s  %s%s\n' "$BOLD" "$BLUE" "$1" "$RESET"
   printf '%s  %s stages%s\n\n' "$DIM" "$TOTAL_STAGES" "$RESET"
-  printf '%s  This wizard installs 40 AI agent skills (38 Pocock + 2 project custom).\n' "$DIM"
+  printf '%s  This wizard installs 42 AI agent skills (38 Pocock + 2 project custom + markitdown + paddleocr).\n' "$DIM"
   printf '  You drive the terminal; this script checks, runs commands, and verifies.%s\n\n' "$RESET"
   pause "Ready to start?"
 }
@@ -290,7 +290,7 @@ printf '  %s→%s 当前目录: %s\n' "$BLUE" "$RESET" "$INSTALL_DIR"
 stage "从 skills-lock.json 还原 38 个锁定 skill"
 say "把 skills-lock.json 锁定的 38 个 Pocock skill 还原到 .agents/skills。"
 say "另外 2 个自定义 skill（dev-gating、health-scoring）随仓库自带，不经过 lock。"
-note "如果 .agents/skills 已经完整（clone 下来就是 40 个），这一步可以跳过。"
+note "如果 .agents/skills 已经完整（clone 下来就是 42 个），这一步可以跳过。"
 
 if confirm "现在运行 npx skills@latest experimental_install"; then
   if npx --yes skills@latest experimental_install 2>&1 | head -20; then
@@ -305,9 +305,9 @@ else
 fi
 
 # ── Stage 4: 验证安装 ──────────────────────────────────────────────────
-stage "验证 40 个 skill 就位"
+stage "验证 42 个 skill 就位"
 
-EXPECTED_SKILLS=40
+EXPECTED_SKILLS=42
 ACTUAL_SKILLS=0
 if [[ -d .agents/skills ]]; then
   ACTUAL_SKILLS=$(find .agents/skills -name SKILL.md 2>/dev/null | wc -l | tr -d ' ')
@@ -352,7 +352,7 @@ echo ""
 printf '  %s① %s%s/docs/METHODOLOGY.md%s  — 完整方法论（四失败、门禁、人机分工、插头插座）\n' "$BLUE" "$BOLD" "$RESET" "$RESET"
 printf '  %s② %s%sCONTEXT.md%s             — 产品语境 + 避免表\n' "$BLUE" "$BOLD" "$RESET" "$RESET"
 printf '  %s③ %s%sGLOSSARY.md%s            — 人机共用词汇表\n' "$BLUE" "$BOLD" "$RESET" "$RESET"
-printf '  %s④ %s%sAGENTS.md%s              — 开发门禁硬门槛 + 40 skill 路由表\n' "$BLUE" "$BOLD" "$RESET" "$RESET"
+printf '  %s④ %s%sAGENTS.md%s              — 开发门禁硬门槛 + 42 skill 路由表\n' "$BLUE" "$BOLD" "$RESET" "$RESET"
 echo ""
 
 if confirm "在浏览器打开 docs/METHODOLOGY.md"; then

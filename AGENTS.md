@@ -10,7 +10,7 @@
 | `CONTEXT.md` | 产品语境 + "避免"表，专治对齐错位 |
 | `GLOSSARY.md` | 人机共用词汇表，同一个词同一含义 |
 | `AGENTS.md` + `docs/adr/` | 常驻规则 + 历史决策（ADR） |
-| `.agents/skills/` | 38 个 Pocock skill + 2 个项目自定义 skill |
+| `.agents/skills/` | 38 个 Pocock skill + 2 个项目自定义 skill + markitdown/paddleocr 文件与图片读取 skill |
 
 **插头与插座原则**：AI agent（插头）随时可换，协作纪律（插座）跟仓库走。
 
@@ -66,7 +66,7 @@ Single-context layout: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/a
 
 ### Skill router (ALWAYS read before acting)
 
-All 38 skills under `.agents/skills/*/SKILL.md` are **model-invoked** (`disable-model-invocation: false`). Scan this table every session and invoke the matching skill proactively — do not wait for the user to ask.
+All 42 skills under `.agents/skills/*/SKILL.md` are **model-invoked** (`disable-model-invocation: false`). Scan this table every session and invoke the matching skill proactively — do not wait for the user to ask.
 
 Each entry lists the trigger phrases, the skill name, and a one-line description. Skill paths are relative to `.agents/skills/<name>/SKILL.md`.
 
@@ -156,6 +156,15 @@ Each entry lists the trigger phrases, the skill name, and a one-line description
 | 开发门禁、验收矩阵、证据、PR Draft/Ready | `dev-gating` | 两道门：代码前门（锁定范围 + 矩阵）和验收门（Agent 闭环证据）。AI 说过了不算，证据过了才算 |
 | 健康度评分、结构债务、重构方向 | `health-scoring` | H_L（内部健康度）+ F_R（外部契合度），六维诊断，按复杂性降低收益排序重构 |
 
+#### Document & File Reading
+
+| When user says… | Skill | Description |
+|-----------------|-------|-------------|
+| 识别/读取/提取/总结 Word、PPT、Excel、CSV 文件内容 | `markitdown` | 用 Microsoft MarkItDown 把 docx/pptx/xlsx/csv/html 等确定性转成 Markdown；PDF 和图片走原生读取或 OCR skill |
+| 识别图片/截图/扫描件里的文字、发票、表格照片、PPT/Word 内嵌图片 | `paddleocr` | 本地 PaddleOCR（PP-OCR）离线提取图片、扫描 PDF、文档内嵌图片文字，无需 API Key |
+
+路由优先级：有文本层的 Office 文件读取用 `markitdown`；图片、扫描件、文档内嵌图片用 `paddleocr`；创建/编辑/保真格式用官方 `docx`/`pptx`/`xlsx` skill。未安装 Qwen-VL，画面理解走模型原生视觉。
+
 #### Specialized
 
 | When user says… | Skill | Description |
@@ -180,4 +189,4 @@ npx skills@latest update
 
 ### 自定义 Skill 同步
 
-本仓库的 2 个自定义 skill（dev-gating、health-scoring）在 `.agents/skills/` 下，不在 `skills-lock.json` 中，需手动复制到其他 AI agent 的 skills 目录；其余 38 个锁定 skill 可用 `npx skills@latest experimental_install` 还原。
+本仓库的 4 个非 lock skill（dev-gating、health-scoring、markitdown、paddleocr）在 `.agents/skills/` 下，不在 `skills-lock.json` 中，需手动复制到其他 AI agent 的 skills 目录；其余 38 个锁定 skill 可用 `npx skills@latest experimental_install` 还原。
