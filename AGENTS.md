@@ -161,7 +161,9 @@ Each entry lists the trigger phrases, the skill name, and a one-line description
 | When user says… | Skill | Description |
 |-----------------|-------|-------------|
 | 识别/读取/提取/总结 Word、PPT、Excel、CSV 文件内容 | `markitdown` | 用 Microsoft MarkItDown 把 docx/pptx/xlsx/csv/html 等确定性转成 Markdown；PDF 和图片走原生读取或 OCR skill |
-| 识别图片/截图/扫描件里的文字、发票、表格照片 | `paddleocr` | 本地 PaddleOCR（PP-OCR）离线提取图片和扫描 PDF 文字，无需 API Key |
+| 识别图片/截图/扫描件里的文字、发票、表格照片、PPT/Word 内嵌图片 | `paddleocr` | 本地 PaddleOCR（PP-OCR）离线提取图片、扫描 PDF、文档内嵌图片文字，无需 API Key |
+
+路由优先级：有文本层的 Office 文件读取用 `markitdown`；图片、扫描件、文档内嵌图片用 `paddleocr`；创建/编辑/保真格式用官方 `docx`/`pptx`/`xlsx` skill。未安装 Qwen-VL，画面理解走模型原生视觉。
 
 #### Specialized
 

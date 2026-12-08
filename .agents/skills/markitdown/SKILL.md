@@ -21,10 +21,22 @@ structured, token-lean Markdown (headings, tables, lists survive).
 
 - **PDFs and images** — read them natively (the Read tool handles both with
   layout and visuals; MarkItDown's PDF extraction loses formatting). If a PDF
-  is a scanned image, use an OCR/vision skill instead.
+  is a scanned image, use `paddleocr` instead.
+- **Images embedded in a document** — this skill only returns picture alt text,
+  not the text inside the picture. Hand off to `paddleocr`, which extracts the
+  media and OCRs it.
 - **Creating or editing** Office files — MarkItDown is one-way (to Markdown).
   Use the dedicated docx/xlsx/pptx skills or libraries.
 - Spreadsheets where **formulas** matter — MarkItDown flattens to values.
+
+## Routing
+
+| Task | Skill |
+|---|---|
+| Read text from `.docx` / `.pptx` / `.xlsx` / `.csv` | this skill (`markitdown`) |
+| Create, edit, or preserve office formatting | official `docx` / `pptx` / `xlsx` skills |
+| Screenshot, photo, scanned PDF, image-only page | `paddleocr` |
+| Text inside pictures embedded in a Word/PPT file | `paddleocr` (extracts media, then OCRs) |
 
 ## How
 
