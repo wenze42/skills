@@ -10,7 +10,7 @@
 | `CONTEXT.md` | 产品语境 + "避免"表，专治对齐错位 |
 | `GLOSSARY.md` | 人机共用词汇表，同一个词同一含义 |
 | `AGENTS.md` + `docs/adr/` | 常驻规则 + 历史决策（ADR） |
-| `.agents/skills/` | 38 个 Pocock skill + 2 个项目自定义 skill + markitdown 文档读取 skill |
+| `.agents/skills/` | 38 个 Pocock skill + 2 个项目自定义 skill + markitdown/paddleocr 文件与图片读取 skill |
 
 **插头与插座原则**：AI agent（插头）随时可换，协作纪律（插座）跟仓库走。
 
@@ -66,7 +66,7 @@ Single-context layout: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/a
 
 ### Skill router (ALWAYS read before acting)
 
-All 39 skills under `.agents/skills/*/SKILL.md` are **model-invoked** (`disable-model-invocation: false`). Scan this table every session and invoke the matching skill proactively — do not wait for the user to ask.
+All 42 skills under `.agents/skills/*/SKILL.md` are **model-invoked** (`disable-model-invocation: false`). Scan this table every session and invoke the matching skill proactively — do not wait for the user to ask.
 
 Each entry lists the trigger phrases, the skill name, and a one-line description. Skill paths are relative to `.agents/skills/<name>/SKILL.md`.
 
@@ -161,6 +161,7 @@ Each entry lists the trigger phrases, the skill name, and a one-line description
 | When user says… | Skill | Description |
 |-----------------|-------|-------------|
 | 识别/读取/提取/总结 Word、PPT、Excel、CSV 文件内容 | `markitdown` | 用 Microsoft MarkItDown 把 docx/pptx/xlsx/csv/html 等确定性转成 Markdown；PDF 和图片走原生读取或 OCR skill |
+| 识别图片/截图/扫描件里的文字、发票、表格照片 | `paddleocr` | 本地 PaddleOCR（PP-OCR）离线提取图片和扫描 PDF 文字，无需 API Key |
 
 #### Specialized
 
@@ -186,4 +187,4 @@ npx skills@latest update
 
 ### 自定义 Skill 同步
 
-本仓库的 3 个非 lock skill（dev-gating、health-scoring、markitdown）在 `.agents/skills/` 下，不在 `skills-lock.json` 中，需手动复制到其他 AI agent 的 skills 目录；其余 38 个锁定 skill 可用 `npx skills@latest experimental_install` 还原。
+本仓库的 4 个非 lock skill（dev-gating、health-scoring、markitdown、paddleocr）在 `.agents/skills/` 下，不在 `skills-lock.json` 中，需手动复制到其他 AI agent 的 skills 目录；其余 38 个锁定 skill 可用 `npx skills@latest experimental_install` 还原。

@@ -8,8 +8,8 @@ AI 编程技能集的项目级配置模板：把工程纪律从人的脑子搬�
 
 | 路径 | 作用 |
 |------|------|
-| `.agents/skills/` | 41 个 skill（38 个 Pocock skill + 2 个项目自定义 skill：`dev-gating`、`health-scoring` + 1 个 `markitdown` 文档读取 skill） |
-| `.claude/skills/` | 41 个软链，指向 `.agents/skills/`（Claude Code 用） |
+| `.agents/skills/` | 42 个 skill（38 个 Pocock skill + 2 个项目自定义 skill：`dev-gating`、`health-scoring` + 2 个文件/图片读取 skill：`markitdown`、`paddleocr`） |
+| `.claude/skills/` | 42 个软链，指向 `.agents/skills/`（Claude Code 用） |
 | `AGENTS.md` | 常驻规则 + skill 路由表 + 开发门禁 |
 | `CONTEXT.md` | 产品语境 + "避免"表，专治对齐错位 |
 | `GLOSSARY.md` | 人机共用词汇表 |
@@ -32,7 +32,7 @@ bash scripts/setup-skills.sh
 npx skills@latest experimental_install
 ```
 
-3 个非 lock skill（`dev-gating`、`health-scoring`、`markitdown`）不在 lock 中，随仓库自带。
+4 个非 lock skill（`dev-gating`、`health-scoring`、`markitdown`、`paddleocr`）不在 lock 中，随仓库自带。
 
 ## 来源与许可
 
