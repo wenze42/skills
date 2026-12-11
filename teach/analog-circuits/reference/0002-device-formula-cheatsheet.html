@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>速查表 — 二极管 · BJT · FET 做题公式全清单</title>
+<style>
+/* 单文件自包含：teach.css 内联版，保证离线双击可打开 */
+:root {
+  --text: #1a1a1a; --text-light: #4a4a4a; --accent: #2b6cb0;
+  --accent-light: #ebf4ff; --border: #e2e8f0; --bg: #ffffff;
+  --code-bg: #f7fafc; --math-bg: #fafbfc;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 16px; line-height: 1.65; -webkit-font-smoothing: antialiased; }
+body {
+  font-family: "Iowan Old Style", "Palatino Linotype", "Source Han Serif SC",
+               "Noto Serif CJK SC", Georgia, serif;
+  color: var(--text); background: var(--bg);
+  max-width: 820px; margin: 0 auto; padding: 2.5rem 1.5rem;
+}
+h1 { font-size: 1.9rem; line-height: 1.25; margin-bottom: 0.4rem; letter-spacing: -0.01em; }
+h2 { font-size: 1.35rem; margin-top: 2.2rem; margin-bottom: 0.7rem;
+     padding-bottom: 0.25rem; border-bottom: 1px solid var(--border); }
+h3 { font-size: 1.1rem; margin-top: 1.4rem; margin-bottom: 0.45rem; color: var(--text-light); }
+p { margin-bottom: 0.9rem; }
+ul, ol { margin: 0.4rem 0 0.9rem 1.4rem; }
+li { margin-bottom: 0.3rem; }
+code { font-family: "SF Mono", "JetBrains Mono", "Fira Code", Consolas, monospace;
+       font-size: 0.88em; background: var(--code-bg); padding: 0.12em 0.38em; border-radius: 3px; }
+.math { font-family: "Latin Modern Math", "STIX Two Math", Cambria Math, serif;
+        font-style: italic; text-align: center; padding: 0.85rem 1rem; margin: 0.8rem 0;
+        background: var(--math-bg); border-radius: 4px; border: 1px solid var(--border);
+        overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; margin: 0.8rem 0; font-size: 0.92em; }
+th, td { border: 1px solid var(--border); padding: 0.45rem 0.65rem; text-align: left;
+         vertical-align: top; }
+th { background: var(--code-bg); font-weight: 600; }
+.tip { background: var(--accent-light); border-left: 3px solid var(--accent);
+       padding: 0.7rem 1rem; margin: 1rem 0; border-radius: 0 4px 4px 0; font-size: 0.95em; }
+.tip-label { font-weight: 600; color: var(--accent); display: block; margin-bottom: 0.2rem; }
+.warn { background: #fff5f5; border-left: 3px solid #c53030; padding: 0.7rem 1rem;
+        margin: 1rem 0; border-radius: 0 4px 4px 0; font-size: 0.95em; }
+.warn-label { font-weight: 600; color: #c53030; display: block; margin-bottom: 0.2rem; }
+.primary-source { margin-top: 2rem; padding: 1rem; background: var(--code-bg);
+                  border-radius: 6px; font-size: 0.9em; }
+.primary-source strong { color: var(--accent); }
+a { color: var(--accent); text-decoration: none; border-bottom: 1px solid transparent; }
+a:hover { border-bottom-color: var(--accent); }
+.footer-nav { display: flex; justify-content: space-between; margin-top: 3rem;
+              padding-top: 1.5rem; border-top: 1px solid var(--border); font-size: 0.9em; }
+@media print {
+  html { font-size: 11pt; }
+  body { max-width: 100%; padding: 0; }
+  h1, h2, h3 { page-break-after: avoid; }
+  table, .math, .tip, .warn { page-break-inside: avoid; }
+  a { border-bottom: none; color: inherit; text-decoration: underline; }
+}
+</style>
+</head>
+<body>
+
+<h1>速查表：二极管 · BJT · FET 做题公式全清单</h1>
+<p style="color: var(--text-light); font-size: 0.9em;">
+  打印友好 · 覆盖 Lesson 0001–0011 器件部分 · 按"拿到题先想哪一组"的顺序排列
+</p>
+
+<div class="tip">
+  <span class="tip-label">使用方式</span>
+  这是<strong>参考文档</strong>，不是 lesson。看不懂就回到对应 lesson。
+  打印出来贴在桌上，做模电题时按"判区 → 定 Q → 算参数 → 套公式"的流程查。
+  带 <strong>⚠️</strong> 的是课程里没展开、但考研常考的标准公式，按教材补。
+</div>
+
+<!-- ===================== 一、二极管 ===================== -->
+<h2>一、二极管（PN 结 + 应用电路）</h2>
+
+<h3>1. 器件方程与分析模型</h3>
+<table>
+  <tr><th>项目</th><th>公式 / 取值</th><th>备注</th></tr>
+  <tr><td>肖克利方程</td><td><code>i<sub>D</sub> = I<sub>S</sub>(e<sup>u<sub>D</sub>/U<sub>T</sub></sup> − 1)</code></td>
+      <td><code>U<sub>T</sub> = kT/q ≈ 26 mV</code>（室温 300 K）</td></tr>
+  <tr><td>理想模型</td><td>导通 <code>u<sub>D</sub> = 0</code>，截止 <code>i<sub>D</sub> = 0</code></td>
+      <td>题目说"理想"才用</td></tr>
+  <tr><td>恒压降模型（考研主力）</td><td>硅 <code>U<sub>D</sub> = 0.7 V</code>，锗 <code>0.3 V</code></td>
+      <td>题目没说就默认这个</td></tr>
+  <tr><td>折线模型</td><td><code>u<sub>D</sub> = U<sub>D(on)</sub> + i<sub>D</sub>r<sub>D</sub></code></td>
+      <td>给了 <code>r<sub>D</sub></code> 才用</td></tr>
+</table>
+
+<p><strong>多二极管电路四步法</strong>（来自 Lesson 0003）：</p>
+<ol>
+  <li><strong>拆</strong>：所有二极管拔掉代开路；</li>
+  <li><strong>判</strong>：算每个 <code>U<sub>D</sub> = 阳极电位 − 阴极电位</code>，<code>&gt; 0.7 V</code> 候选导通；</li>
+  <li><strong>定优先级</strong>：多个候选时 <code>U<sub>D</sub></code> 最大的先导通，它导通后改变其它管的 <code>U<sub>D</sub></code>，必须重算；</li>
+  <li><strong>求解 + 回代验证</strong>：导通代 0.7 V 电压源、截止代开路，再 KVL/KCL 解。</li>
+</ol>
+
+<h3>2. 限幅 vs 钳位（判波形，不硬算）</h3>
+<ul>
+  <li><strong>限幅 = 削幅度</strong>：无电容，超出参考电平就削平，波形不整体平移。</li>
+  <li><strong>钳位 = 加直流</strong>：靠电容充电当串联电池，<code>U<sub>C</sub> ≈ V<sub>p</sub> − 0.7 V</code>，此后 <code>v<sub>o</sub> = v<sub>i</sub> + U<sub>C</sub></code>，波形整体平移但形状不变。</li>
+  <li>负钳位（D 阴极接输出节点）：负峰钳到 <code>−0.7 V</code>，正峰升到 <code>+2V<sub>p</sub> − 0.7 V</code>；D 反接则正钳位。</li>
+</ul>
+
+<h3>3. 整流（背表）</h3>
+<p>设变压器副边<strong>有效值</strong> <code>V<sub>2</sub></code>，峰值 <code>V<sub>m</sub> = √2·V<sub>2</sub></code>：</p>
+<table>
+  <tr><th>电路</th><th>平均输出 <code>V<sub>O</sub></code></th><th>每管平均电流 <code>I<sub>D</sub></code></th><th>最大反向电压 <code>U<sub>RM</sub></code></th></tr>
+  <tr><td>半波</td><td><code>0.45 V<sub>2</sub></code>（= 0.318 V<sub>m</sub>）</td><td><code>0.45 V<sub>2</sub> / R</code></td><td><code>√2 V<sub>2</sub> ≈ 1.414 V<sub>2</sub></code></td></tr>
+  <tr><td>全波（双二极管）</td><td><code>0.9 V<sub>2</sub></code>（= 0.636 V<sub>m</sub>）</td><td><code>0.45 V<sub>2</sub> / R</code></td><td><code>2√2 V<sub>2</sub> ≈ 2.828 V<sub>2</sub></code></td></tr>
+  <tr><td>桥式全波</td><td><code>0.9 V<sub>2</sub></code></td><td><code>0.45 V<sub>2</sub> / R</code></td><td><code>√2 V<sub>2</sub> ≈ 1.414 V<sub>2</sub></code></td></tr>
+</table>
+<p>口诀：半波 0.45、全波/桥 0.9；反向耐压半波 = 桥 = √2 V<sub>2</sub>，全波双管翻倍。</p>
+
+<h3>4. 电容滤波 ⚠️</h3>
+<table>
+  <tr><th>电路</th><th>空载 <code>V<sub>O</sub></code></th><th>带载 <code>V<sub>O</sub></code></th><th>纹波 <code>U<sub>r</sub></code></th></tr>
+  <tr><td>半波 + C</td><td><code>√2 V<sub>2</sub></code></td><td><code>≈ V<sub>2</sub></code></td><td><code>I<sub>L</sub> / (fC)</code></td></tr>
+  <tr><td>桥式 + C</td><td><code>√2 V<sub>2</sub></code></td><td><code>≈ 1.2 V<sub>2</sub></code></td><td><code>I<sub>L</sub> / (2fC)</code></td></tr>
+</table>
+<p>滤波电容估选：<code>C ≥ (3~5)·T / (2R<sub>L</sub>)</code>（桥式，<code>T = 1/f</code>）；耐压 <code>≥ √2 V<sub>2</sub></code>。</p>
+
+<h3>5. 稳压管</h3>
+<ul>
+  <li>工作在反向击穿区：<code>U<sub>O</sub> = U<sub>Z</sub></code>（基本恒定）；</li>
+  <li>限流电阻：<code>U<sub>i</sub> = I·R + U<sub>Z</sub></code>；</li>
+  <li>稳压条件：<code>I<sub>Z,min</sub> ≤ I<sub>Z</sub> ≤ I<sub>Z,max</sub></code>，其中 <code>I<sub>Z,max</sub> = P<sub>Z</sub> / U<sub>Z</sub></code>，<code>I<sub>Z,min</sub> ≈ 1~2 mA</code>。</li>
+</ul>
+
+<!-- ===================== 二、BJT 基础 ===================== -->
+<h2>二、三极管 BJT：基础 + 三个工作区</h2>
+
+<h3>1. 电流关系（Lesson 0004）</h3>
+<div class="math">
+  I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub>　，　I<sub>C</sub> = β I<sub>B</sub> = α I<sub>E</sub><br>
+  α = β / (1+β)　，　β = α / (1−α)
+</div>
+
+<h3>2. 三个工作区判据（Lesson 0005）</h3>
+<table>
+  <tr><th>区</th><th>偏置条件</th><th>电流</th><th>NPN 电位关系</th></tr>
+  <tr><td>放大</td><td>发射结正偏 + 集电结反偏</td><td><code>I<sub>C</sub> = β I<sub>B</sub></code></td><td><code>U<sub>C</sub> &gt; U<sub>B</sub> &gt; U<sub>E</sub></code></td></tr>
+  <tr><td>饱和</td><td>两结都正偏</td><td><code>I<sub>C</sub></code> 由外电路定，β 失效</td><td><code>U<sub>CE</sub> ≈ U<sub>CES</sub> ≈ 0.3 V</code>，<code>U<sub>C</sub> &lt; U<sub>B</sub></code></td></tr>
+  <tr><td>截止</td><td>发射结反偏 / 零偏</td><td><code>I<sub>B</sub> ≈ I<sub>C</sub> ≈ 0</code></td><td><code>U<sub>CE</sub> ≈ V<sub>CC</sub></code></td></tr>
+</table>
+<div class="warn">
+  <span class="warn-label">拿到题先判区</span>
+  假设放大 → 算出 <code>U<sub>CEQ</sub></code>，若 <code>&lt; 0.3 V</code> 或为负，假设错，
+  改按饱和算：<code>I<sub>C</sub> = (V<sub>CC</sub> − U<sub>CES</sub>) / R<sub>c</sub></code>。
+</div>
+
+<h3>3. 温度系数</h3>
+<ul>
+  <li><strong>β</strong>：正温度系数，每 ℃ 约 +0.5%~+1%（升温使 Q 点上移）；</li>
+  <li><strong>U<sub>BE</sub></strong>：负温度系数，约 −2 ~ −2.5 mV/℃；</li>
+  <li>耗散功率：<code>P<sub>C</sub> = I<sub>C</sub> U<sub>CE</sub> ≤ P<sub>CM</sub></code>（边界为双曲线）。</li>
+</ul>
+
+<!-- ===================== 三、BJT 直流分析 ===================== -->
+<h2>三、BJT 直流分析 / 偏置 / Q 点 / 失真</h2>
+
+<h3>1. 固定偏置（Lesson 0006）</h3>
+<div class="math">
+  I<sub>BQ</sub> = (V<sub>CC</sub> − U<sub>BEQ</sub>) / R<sub>b</sub><br>
+  I<sub>CQ</sub> = β I<sub>BQ</sub><br>
+  U<sub>CEQ</sub> = V<sub>CC</sub> − I<sub>CQ</sub> R<sub>c</sub>
+</div>
+
+<h3>2. 分压式偏置（最稳，Lesson 0008）</h3>
+<div class="math">
+  U<sub>B</sub> ≈ V<sub>CC</sub> · R<sub>b2</sub> / (R<sub>b1</sub> + R<sub>b2</sub>)<br>
+  I<sub>EQ</sub> ≈ (U<sub>B</sub> − U<sub>BEQ</sub>) / R<sub>e</sub>　，　I<sub>CQ</sub> ≈ I<sub>EQ</sub><br>
+  U<sub>CEQ</sub> = V<sub>CC</sub> − I<sub>CQ</sub>(R<sub>c</sub> + R<sub>e</sub>)
+</div>
+
+<h3>3. 负载线与失真</h3>
+<ul>
+  <li>直流负载线：<code>U<sub>CE</sub> = V<sub>CC</sub> − I<sub>C</sub> R<sub>c</sub></code>，纵截距 <code>V<sub>CC</sub>/R<sub>c</sub></code>，横截距 <code>V<sub>CC</sub></code>，斜率 <code>−1/R<sub>c</sub></code>。</li>
+  <li><strong>Q 点偏高 → 饱和失真（削输出谷底）</strong>：调大 <code>R<sub>b</sub></code> 或调小 <code>R<sub>c</sub></code>。</li>
+  <li><strong>Q 点偏低 → 截止失真（削输出峰顶）</strong>：调小 <code>R<sub>b</sub></code>。</li>
+  <li>最大不失真幅度：<code>U<sub>om</sub> = min(U<sub>CEQ</sub> − U<sub>CES</sub>,　I<sub>CQ</sub> R<sub>L</sub>′)</code>，取两者较小者。</li>
+</ul>
+
+<!-- ===================== 四、BJT 微变 ===================== -->
+<h2>四、BJT 微变等效 + 三种组态</h2>
+
+<h3>1. 微变参数（先算，所有组态共用）</h3>
+<div class="math">
+  r<sub>be</sub> = r<sub>bb′</sub> + (1+β) · 26 mV / I<sub>EQ</sub>　（r<sub>bb′</sub> ≈ 200 Ω，I<sub>EQ</sub> ≈ I<sub>CQ</sub>）<br>
+  g<sub>m</sub> = I<sub>CQ</sub> / U<sub>T</sub> ≈ I<sub>EQ</sub> / U<sub>T</sub>　，　β = g<sub>m</sub> r<sub>b′e</sub><br>
+  r<sub>o</sub> = r<sub>ce</sub> = U<sub>A</sub> / I<sub>CQ</sub>
+</div>
+<div class="warn">
+  <span class="warn-label">跨导精确性</span>
+  <code>g<sub>m</sub> = I<sub>CQ</sub>/U<sub>T</sub></code> 是精确式（差导定义）；<code>I<sub>EQ</sub>/U<sub>T</sub></code> 差一个 α（约 1%）。
+  让 <code>β = g<sub>m</sub> r<sub>b′e</sub></code> 严格自洽的只有 <code>I<sub>CQ</sub>/U<sub>T</sub></code>。
+</div>
+
+<h3>2. 三种组态（Lesson 0007 / 0009）</h3>
+<p>记 <code>R<sub>L</sub>′ = R<sub>c</sub> ∥ R<sub>L</sub></code>（共集时为 <code>R<sub>e</sub> ∥ R<sub>L</sub></code>）。</p>
+<table>
+  <tr><th>组态</th><th>A<sub>u</sub></th><th>R<sub>i</sub></th><th>R<sub>o</sub></th><th>相位</th></tr>
+  <tr><td><strong>共射 CE</strong></td>
+      <td><code>−β R<sub>L</sub>′ / r<sub>be</sub> = −g<sub>m</sub> R<sub>L</sub>′</code></td>
+      <td><code>R<sub>b</sub> ∥ r<sub>be</sub> ≈ r<sub>be</sub></code></td>
+      <td><code>≈ R<sub>c</sub></code></td><td>反相</td></tr>
+  <tr><td><strong>共集 CC（射随）</strong></td>
+      <td><code>(1+β) R<sub>L</sub>′ / [r<sub>be</sub> + (1+β) R<sub>L</sub>′] ≈ 1</code></td>
+      <td><code>R<sub>b</sub> ∥ [r<sub>be</sub> + (1+β) R<sub>L</sub>′]</code></td>
+      <td><code>R<sub>e</sub> ∥ (r<sub>be</sub> + R<sub>b</sub>∥R<sub>s</sub>) / (1+β)</code></td><td>同相</td></tr>
+  <tr><td><strong>共基 CB</strong></td>
+      <td><code>+β R<sub>L</sub>′ / r<sub>be</sub> = g<sub>m</sub> R<sub>L</sub>′</code></td>
+      <td><code>r<sub>be</sub> / (1+β)</code>（几~几十 Ω）</td>
+      <td><code>≈ R<sub>c</sub></code></td><td>同相</td></tr>
+</table>
+<p>源电压增益：<code>A<sub>us</sub> = A<sub>u</sub> · R<sub>i</sub> / (R<sub>i</sub> + R<sub>s</sub>)</code>。</p>
+<div class="tip">
+  <span class="tip-label">射极/源极电阻无旁路电容时</span>
+  共射增益分母要加 <code>(1+β)R<sub>e</sub></code>：<code>A<sub>u</sub> = −β R<sub>L</sub>′ / [r<sub>be</sub> + (1+β) R<sub>e</sub>]</code>。
+</div>
+
+<!-- ===================== 五、FET ===================== -->
+<h2>五、场效应管：JFET / 耗尽型 MOS / 增强型 MOS（Lesson 0010）</h2>
+
+<h3>1. 三个电压参数别搞混</h3>
+<table>
+  <tr><th>管子</th><th>U<sub>GS</sub>=0 时</th><th>关键电压</th><th>符号</th></tr>
+  <tr><td><strong>JFET（N 沟道）</strong></td><td>导通，电流最大 <code>I<sub>DSS</sub></code></td><td>夹断电压 <code>U<sub>P</sub></code>（= U<sub>GS(off)</sub>）</td><td>负值，如 −4 V</td></tr>
+  <tr><td><strong>耗尽型 NMOS</strong></td><td>导通，电流最大 <code>I<sub>DSS</sub></code></td><td>夹断电压 <code>U<sub>GS(off)</sub></code></td><td>可正可负栅压</td></tr>
+  <tr><td><strong>增强型 NMOS</strong></td><td>截止</td><td>开启电压 <code>U<sub>GS(th)</sub></code>（= U<sub>th</sub>）</td><td>正值，2~5 V</td></tr>
+</table>
+<div class="warn">
+  <span class="warn-label">两个"没有"</span>
+  JFET <strong>只有耗尽型，没有增强型</strong>；增强型 MOS <strong>没有 I<sub>DSS</sub>、没有夹断电压</strong>。
+</div>
+
+<h3>2. 转移特性（平方律）</h3>
+<p><strong>JFET / 耗尽型 MOS</strong>（用夹断电压 <code>U<sub>P</sub></code>）：</p>
+<div class="math">
+  I<sub>D</sub> = I<sub>DSS</sub> (1 − U<sub>GS</sub>/U<sub>P</sub>)²　　（U<sub>P</sub> &lt; U<sub>GS</sub> ≤ 0，N 沟道）
+</div>
+<p>⚠️ <strong>增强型 MOS</strong> 的工程形式（用开启电压 <code>U<sub>th</sub></code>，恒流区）：</p>
+<div class="math">
+  I<sub>D</sub> = K<sub>n</sub> (U<sub>GS</sub> − U<sub>th</sub>)²　，　K<sub>n</sub> = ½ μ<sub>n</sub> C<sub>ox</sub> (W/L)
+</div>
+
+<h3>3. 跨导 g<sub>m</sub>（最容易考"用哪个式子"）</h3>
+<p><strong>JFET / 耗尽型</strong>（三个等价写法，题给什么用什么）：</p>
+<div class="math">
+  g<sub>m</sub> = (2 I<sub>DSS</sub>/|U<sub>P</sub>|)(1 − U<sub>GS</sub>/U<sub>P</sub>)<br>
+        = 2 √(I<sub>D</sub> · I<sub>DSS</sub>) / |U<sub>P</sub>|<br>
+        = 2 I<sub>D</sub> / |U<sub>GS</sub> − U<sub>P</sub>|
+</div>
+<p>U<sub>GS</sub> = 0 时跨导最大：<code>g<sub>m0</sub> = 2 I<sub>DSS</sub> / |U<sub>P</sub>|</code>。</p>
+<p><strong>增强型 MOS</strong>：</p>
+<div class="math">
+  g<sub>m</sub> = 2 K<sub>n</sub> (U<sub>GS</sub> − U<sub>th</sub>) = 2 I<sub>D</sub> / (U<sub>GS</sub> − U<sub>th</sub>) = 2 √(K<sub>n</sub> I<sub>D</sub>)
+</div>
+
+<h3>4. 三个工作区判据（先判区再套公式）</h3>
+<p>设过驱动电压 <code>V<sub>ov</sub> = U<sub>GS</sub> − U<sub>th</sub></code>（增强型）或 <code>U<sub>GS</sub> − U<sub>P</sub></code>（JFET）：</p>
+<table>
+  <tr><th>区</th><th>增强型 NMOS 条件</th><th>JFET（N 沟道）条件</th></tr>
+  <tr><td>截止</td><td><code>U<sub>GS</sub> &lt; U<sub>th</sub></code></td><td><code>U<sub>GS</sub> &lt; U<sub>P</sub></code></td></tr>
+  <tr><td>可变电阻区</td><td><code>U<sub>DS</sub> &lt; U<sub>GS</sub> − U<sub>th</sub></code></td><td><code>U<sub>DS</sub> &lt; U<sub>GS</sub> − U<sub>P</sub></code></td></tr>
+  <tr><td>恒流区（饱和区）</td><td><code>U<sub>DS</sub> ≥ U<sub>GS</sub> − U<sub>th</sub></code></td><td><code>U<sub>DS</sub> ≥ U<sub>GS</sub> − U<sub>P</sub></code></td></tr>
+</table>
+<p>⚠️ 可变电阻区的电流（非平方律）：<code>I<sub>D</sub> = K[2(U<sub>GS</sub> − U<sub>th</sub>)U<sub>DS</sub> − U<sub>DS</sub>²]</code>。</p>
+
+<h3>5. 输出电阻（厄尔利 / 沟道长度调制）</h3>
+<div class="math">
+  r<sub>ds</sub> = U<sub>A</sub> / I<sub>D</sub> = 1 / (λ I<sub>D</sub>)　（λ 为沟道长度调制系数）
+</div>
+
+<!-- ===================== 六、FET 放大 ===================== -->
+<h2>六、FET 放大电路三种组态（Lesson 0011）</h2>
+
+<h3>1. 偏置</h3>
+<ul>
+  <li><strong>自偏置</strong>（只适用于耗尽型 / JFET）：<code>U<sub>GS</sub> = −I<sub>D</sub> R<sub>s</sub></code>；</li>
+  <li><strong>分压式自偏置</strong>（通用）：<br>
+    <code>U<sub>G</sub> = V<sub>DD</sub> · R<sub>g2</sub>/(R<sub>g1</sub>+R<sub>g2</sub>)</code>，
+    <code>U<sub>GS</sub> = U<sub>G</sub> − I<sub>D</sub> R<sub>s</sub></code>；<br>
+    与平方律 <code>I<sub>D</sub> = I<sub>DSS</sub>(1 − U<sub>GS</sub>/U<sub>P</sub>)²</code> 联立解 <code>I<sub>DQ</sub></code>（二次方程，取合理根）。</li>
+</ul>
+
+<h3>2. 三种组态（记 <code>R<sub>L</sub>′ = R<sub>d</sub> ∥ R<sub>L</sub></code> 或 <code>R<sub>s</sub> ∥ R<sub>L</sub></code>）</h3>
+<table>
+  <tr><th>组态</th><th>A<sub>u</sub></th><th>R<sub>i</sub></th><th>R<sub>o</sub></th><th>相位</th></tr>
+  <tr><td><strong>共源 CS</strong></td>
+      <td><code>−g<sub>m</sub> R<sub>L</sub>′</code></td>
+      <td><code>R<sub>g1</sub> ∥ R<sub>g2</sub></code>（很大）</td>
+      <td><code>≈ R<sub>d</sub></code></td><td>反相</td></tr>
+  <tr><td><strong>共漏 CD（源随）</strong></td>
+      <td><code>g<sub>m</sub> R<sub>L</sub>′ / (1 + g<sub>m</sub> R<sub>L</sub>′) &lt; 1</code></td>
+      <td><code>R<sub>g1</sub> ∥ R<sub>g2</sub></code></td>
+      <td><code>R<sub>s</sub> ∥ (1/g<sub>m</sub>) ≈ 1/g<sub>m</sub></code></td><td>同相</td></tr>
+  <tr><td><strong>共栅 CG</strong></td>
+      <td><code>+g<sub>m</sub> R<sub>L</sub>′</code></td>
+      <td><code>≈ 1/g<sub>m</sub></code>（小）</td>
+      <td><code>≈ R<sub>d</sub></code></td><td>同相</td></tr>
+</table>
+<div class="tip">
+  <span class="tip-label">源极电阻无旁路时</span>
+  共源增益要除以 <code>(1 + g<sub>m</sub> R<sub>s</sub>)</code>：<code>A<sub>u</sub> = −g<sub>m</sub> R<sub>L</sub>′ / (1 + g<sub>m</sub> R<sub>s</sub>)</code>。
+</div>
+<p>对照 BJT：<code>g<sub>m</sub></code> 扮演了 <code>β/r<sub>be</sub></code> 的角色；共源↔共射、共漏↔共集、共栅↔共基，公式结构一一对应。</p>
+
+<!-- ===================== 七、流程 ===================== -->
+<h2>七、拿到题的"列公式"顺序</h2>
+<ol>
+  <li><strong>判器件 / 判区</strong>：BJT 三个区？FET 三个区？→ 决定能不能用 <code>I<sub>C</sub> = βI<sub>B</sub></code>、能不能套平方律。</li>
+  <li><strong>直流定 Q</strong>：<code>I<sub>BQ</sub> / I<sub>CQ</sub> / I<sub>DQ</sub></code> → 后面所有动态参数的输入。</li>
+  <li><strong>算微变参数</strong>：BJT 算 <code>r<sub>be</sub></code>（必要时 <code>g<sub>m</sub></code>、<code>r<sub>ce</sub></code>）；FET 算 <code>g<sub>m</sub></code>。</li>
+  <li><strong>画交流通路</strong>：电容短路、直流电源接地，找出 <code>R<sub>L</sub>′ = R<sub>c</sub> ∥ R<sub>L</sub></code>。</li>
+  <li><strong>套组态公式</strong>：<code>A<sub>u</sub></code>、<code>R<sub>i</sub></code>、<code>R<sub>o</sub></code>（注意射极/源极电阻有无旁路）。</li>
+  <li><strong>验算</strong>：失真？<code>U<sub>CEQ</sub> &gt; U<sub>CES</sub></code>？相位对不对？</li>
+</ol>
+
+<div class="primary-source">
+  <strong>Primary Source:</strong> 童诗白、华成英《模拟电子技术基础》（第六版）第一~三章。
+  带 ⚠️ 标记的电容滤波、增强型 MOS 工程式为考研常见补充，课程正文中未展开，按教材惯例收录。
+  对应课程：Lesson 0001–0011。
+</div>
+
+<div class="footer-nav">
+  <a href="./0001-semiconductor-and-pn-junction.html">← 上一份参考：半导体 & PN 结</a>
+  <span class="lesson-counter">Reference 0002</span>
+  <a href="../lessons/0001-landscape-and-semiconductor-intro.html">回到 Lesson 0001 →</a>
+</div>
+
+</body>
+</html>
